@@ -15,7 +15,7 @@ pipeline {
         stage('Build Docker Images') {
             steps {
                 // docker compose এর বদলে docker-compose ব্যবহার করা হলো
-                sh 'docker-compose build'
+                sh 'docker compose build'
             }
         }
 
@@ -23,7 +23,7 @@ pipeline {
             steps {
                 sh 'echo $DOCKER_HUB_CREDS_PSW | docker login -u $DOCKER_HUB_CREDS_USR --password-stdin'
                 // docker compose এর বদলে docker-compose ব্যবহার করা হলো
-                sh 'docker-compose push'
+                sh 'docker compose push'
             }
         }    }
 }

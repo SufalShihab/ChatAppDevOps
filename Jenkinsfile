@@ -25,5 +25,17 @@ pipeline {
                 // docker compose এর বদলে docker-compose ব্যবহার করা হলো
                 sh 'docker compose push'
             }
-        }    }
+        }
+        
+                stage('Create .env File') {
+            steps {
+                // গিটহাবে .env না থাকায় জেনকিনস এখানে একটি ফাইল তৈরি করবে
+                sh '''
+                echo "PORT=5000" > server/.env
+                echo "MONGO_URI=your_mongodb_connection_string" >> server/.env
+                echo "JWT_SECRET=your_jwt_secret" >> server/.env
+                '''
+            }
+        }
+    }
 }

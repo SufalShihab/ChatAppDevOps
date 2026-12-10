@@ -1,0 +1,108 @@
+# ১. MongoDB Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongo-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongo
+  template:
+    metadata:
+      labels:
+        app: mongo
+    spec:
+      containers:
+      - name: mongo
+        image: mongo:latest
+        ports:
+        - containerPort: 27017
+---
+# ১. MongoDB Service (যাতে সার্ভার এটি খুঁজে পায়)
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongo-service
+spec:
+  selector:
+    app: mongo
+  ports:
+    - port: 27017
+      targetPort: 27017
+
+---
+# ২. Backend (Server) Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: server-deployment
+spec:
+  replicas: 2 # আমরা ২টি কপি চালাবো (স্কেলিং)
+  selector:
+    matchLabels:
+      app: server
+  template:
+    metadata:
+      labels:
+        app: server
+    spec:
+      containers:
+      - name: server
+        image: sufalshihab/chatapp-server:latest
+        env:
+        - name: PORT
+          value: "5000"
+        - name: MONGO_URI
+          value: "mongodb://mongo-service:27017/chat-app" # এখানে mongo-service নামটি ব্যবহার হলো
+        - name: JWT_SECRET
+          value: "dummysecret"
+        ports:
+        - containerPort: 5000
+---
+# ২. Backend Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: server-service
+spec:
+  selector:
+    app: server
+  ports:
+    - port: 5000
+      targetPort: 5000
+
+---
+# ৩. Frontend (Client) Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: client-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: client
+  template:
+    metadata:
+      labels:
+        app: client
+    spec:
+      containers:
+      - name: client
+        image: sufalshihab/chatapp-client:latest
+        ports:
+        - containerPort: 80
+---
+# ৩. Frontend Service (NodePort - বাইরে থেকে দেখার জন্য)
+apiVersion: v1
+kind: Service
+metadata:
+  name: client-service
+spec:
+  type: NodePort
+  selector:
+    app: client
+  ports:
+    - port: 80
+      targetPort: 80

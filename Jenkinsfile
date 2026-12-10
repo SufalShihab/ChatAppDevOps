@@ -4,8 +4,6 @@ pipeline {
     environment {
         DOCKER_HUB_CREDS = credentials('docker-hub-creds')
     }
-
-
         stages {
         stage('Checkout Code') {
             steps {

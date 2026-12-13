@@ -35,6 +35,22 @@ pipeline {
                 sh 'docker compose push'
             }
         }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                // ১. কুবারনেটিস ফাইল অ্যাপ্লাই করা
+                sh 'kubectl apply -f k8s/chat-app.yaml'
+                
+                // ২. নতুন ইমেজ দিয়ে ডিপ্লয়মেন্ট রোলিং রিস্টার্ট করা
+                sh 'kubectl rollout restart deployment/server-deployment'
+                sh 'kubectl rollout restart deployment/client-deployment'
+                
+                // ৩. ডিপ্লয়মেন্ট সফল হয়েছে কিনা তা নিশ্চিত করা
+                sh 'kubectl rollout status deployment/server-deployment'
+                sh 'kubectl rollout status deployment/client-deployment'
+            }
+        }
+        
     }
 
 }

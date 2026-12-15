@@ -87,7 +87,7 @@ kind: Deployment
 metadata:
   name: server-deployment
 spec:
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app: server
